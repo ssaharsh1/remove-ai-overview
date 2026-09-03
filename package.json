@@ -1,0 +1,10 @@
+{
+  "name": "ai-overview-blocker",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Removes AI Overviews and AI Mode from Google Search with Google's own Web filter — it won't break when Google changes its layout.",
+  "scripts": {
+    "generate": "node scripts/generateRules.js",
+    "test": "node --test test/*.test.js"
+  }
+}

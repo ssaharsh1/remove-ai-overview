@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Turn Off AI Overviews &amp; AI Mode</title>
+    <style>
+      :root {
+        /* Google's own SERP palette, not an invented one: link blue for the
+           primary accent, Google's text gray and off-white for ink/
+           background. Deliberately not the violet/indigo gradient language
+           of AI-branded tools this extension positions against, and no
+           red — that reads as ad-blocker/error, and it's what incumbent
+           AI-Overview blockers already use. */
+        --paper: #f8f9fa;
+        --ink: #202124;
+        --muted: #5f6368;
+        --line: #dadce0;
+        --signal: #1a0dab;
+        --signal-soft: rgba(26, 13, 171, 0.1);
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #202124;
+          --ink: #f8f9fa;
+          --muted: #9aa0a6;
+          --line: #3c4043;
+          --signal: #8ab4f8;
+          --signal-soft: rgba(138, 180, 248, 0.16);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 380px;
+        margin: 0;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        padding: 16px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--signal);
+        flex-shrink: 0;
+      }
+      .dot.dot-off {
+        background: var(--muted);
+      }
+      .title {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .status-text {
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 1px;
+      }
+
+      /* Signature element: shows the actual mechanism — the URL parameter
+         this extension adds — rather than a decorative graphic. */
+      .url-chip {
+        margin-top: 12px;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .url-chip .added {
+        color: var(--signal);
+        background: var(--signal-soft);
+        border-radius: 4px;
+        padding: 1px 3px;
+        font-weight: 600;
+      }
+
+      hr {
+        border: none;
+        border-top: 1px solid var(--line);
+        margin: 14px 0;
+      }
+
+      .switch-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        cursor: pointer;
+      }
+      .switch-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .switch-label {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .switch-desc {
+        font-size: 11.5px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+      .switch {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 34px;
+        height: 19px;
+        border-radius: 999px;
+        background: var(--line);
+        position: relative;
+        cursor: pointer;
+        flex-shrink: 0;
+        margin-top: 2px;
+        transition: background 150ms ease;
+      }
+      .switch::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--paper);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        transition: transform 150ms ease;
+      }
+      .switch:checked {
+        background: var(--signal);
+      }
+      .switch:checked::before {
+        transform: translateX(15px);
+      }
+      .switch:focus-visible {
+        outline: 2px solid var(--signal);
+        outline-offset: 2px;
+      }
+
+      .status {
+        font-size: 11px;
+        color: var(--signal);
+        min-height: 14px;
+        margin: 8px 0 0;
+        text-align: center;
+      }
+
+      .footer {
+        margin-top: 4px;
+        text-align: center;
+      }
+      .review-link {
+        color: var(--signal);
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .review-link:hover {
+        text-decoration: underline;
+      }
+      .review-link:focus-visible {
+        outline: 2px solid var(--signal);
+        outline-offset: 2px;
+        border-radius: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .switch,
+        .switch::before {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="dot" id="statusDot"></span>
+      <div>
+        <div class="title">Turn Off AI Overviews</div>
+        <div class="status-text" id="statusText">Loading…</div>
+      </div>
+    </header>
+
+    <div class="url-chip">google.com/search?q=…<span class="added">&amp;udm=14</span></div>
+
+    <hr />
+
+    <section>
+      <label class="switch-row">
+        <span class="switch-copy">
+          <span class="switch-label">Filter Google Search</span>
+          <span class="switch-desc">Redirects searches to Google's Web-only results, hiding AI Overview and AI Mode.</span>
+        </span>
+        <input type="checkbox" id="filterToggle" class="switch" />
+      </label>
+      <label class="switch-row">
+        <span class="switch-copy">
+          <span class="switch-label">"Show original results" button</span>
+          <span class="switch-desc">One click brings back the full page for that search only.</span>
+        </span>
+        <input type="checkbox" id="escapeHatchToggle" class="switch" />
+      </label>
+    </section>
+
+    <p class="status" id="status" role="status"></p>
+
+    <div class="footer">
+      <a
+        class="review-link"
+        href="https://chromewebstore.google.com/detail/turn-off-ai-overviews-ai/acmlcgcmkejnnknhelfblnlldmmhafkh?authuser=0&amp;hl=en"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Leave a review</a
+      >
+    </div>
+
+    <script src="lib/urlTransform.js"></script>
+    <script src="lib/settingsSync.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
