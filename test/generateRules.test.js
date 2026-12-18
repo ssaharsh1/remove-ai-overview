@@ -1,51 +1,61 @@
-// Drift guard: fails if lib/tldList.js was edited without re-running
-// `npm run generate` to refresh the committed rules.json /
-// redirectRuleIds.json / manifest.json arrays. Does not write any files
-// itself.
+// Drift guard: fails if lib/tldList.js, lib/urlTransform.js, or package.json
+// changed without re-running `npm run generate`. Writes no files.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const path = require("node:path");
-const { computeArtifacts } = require("../scripts/generateRules.js");
+const { computeArtifacts, findSearchContentScript, PATHS } = require("../scripts/generateRules.js");
+const { ALL_TLDS } = require("../lib/tldList.js");
 
-const ROOT = path.join(__dirname, "..");
+const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+const artifacts = computeArtifacts();
+const manifest = readJson(PATHS.manifest);
 
-test("rules/rules.json matches what the generator would produce", () => {
-  const { rules } = computeArtifacts();
-  const committed = JSON.parse(fs.readFileSync(path.join(ROOT, "rules", "rules.json"), "utf8"));
-  assert.deepEqual(committed, rules);
+test("committed rule files match the generator", () => {
+  assert.deepEqual(readJson(PATHS.filterRules), artifacts.filterRules);
+  assert.deepEqual(readJson(PATHS.instantAnswerRules), artifacts.instantAnswerRules);
+  assert.deepEqual(readJson(PATHS.searchMatches), artifacts.searchMatches);
 });
 
-test("rules/redirectRuleIds.json matches what the generator would produce", () => {
-  const { redirectRuleIds } = computeArtifacts();
-  const committed = JSON.parse(fs.readFileSync(path.join(ROOT, "rules", "redirectRuleIds.json"), "utf8"));
-  assert.deepEqual(committed, redirectRuleIds);
+test("manifest.json domain lists match the generator", () => {
+  assert.deepEqual(manifest.host_permissions, artifacts.hostPermissions);
+  assert.deepEqual(manifest.optional_host_permissions, artifacts.optionalHostPermissions);
+  assert.deepEqual(findSearchContentScript(manifest).matches, artifacts.contentScriptMatches);
 });
 
-test("manifest.json host_permissions matches the generator output", () => {
-  const { hostPermissions } = computeArtifacts();
-  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
-  assert.deepEqual(manifest.host_permissions, hostPermissions);
+test("manifest.json version matches package.json", () => {
+  assert.equal(manifest.version, readJson(PATHS.packageJson).version);
 });
 
-test("rules/searchMatches.json matches the generator output", () => {
-  const { escapeHatchMatches } = computeArtifacts();
-  const committed = JSON.parse(fs.readFileSync(path.join(ROOT, "rules", "searchMatches.json"), "utf8"));
-  assert.deepEqual(committed, escapeHatchMatches);
-});
-
-test("manifest.json escape-hatch content_scripts matches the generator output", () => {
-  const { escapeHatchMatches } = computeArtifacts();
-  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
-  const escapeHatchScript = manifest.content_scripts.find((cs) =>
-    cs.js.some((f) => f.endsWith("escapeHatch.js"))
-  );
-  assert.ok(escapeHatchScript, "expected a content_scripts entry loading escapeHatch.js");
-  assert.deepEqual(escapeHatchScript.matches, escapeHatchMatches);
-});
-
-test("every static rule id is unique", () => {
-  const { rules } = computeArtifacts();
-  const ids = rules.map((r) => r.id);
+test("every rule id is unique across both rulesets", () => {
+  const ids = [...artifacts.filterRules, ...artifacts.instantAnswerRules].map((r) => r.id);
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test("v1.2 rule ids are never reused (their disabled state can survive updates)", () => {
+  const v12Ids = new Set([1, ...Array.from({ length: 50 }, (_, i) => 100 + i)]);
+  for (const rule of [...artifacts.filterRules, ...artifacts.instantAnswerRules]) {
+    assert.equal(v12Ids.has(rule.id), false, `rule ${rule.id}`);
+  }
+});
+
+test("every rule is limited to Google domains and top-level navigations", () => {
+  const expected = ALL_TLDS.map((tld) => `google.${tld}`);
+  for (const rule of [...artifacts.filterRules, ...artifacts.instantAnswerRules]) {
+    assert.deepEqual(rule.condition.requestDomains, expected, `rule ${rule.id}`);
+    assert.deepEqual(rule.condition.resourceTypes, ["main_frame"], `rule ${rule.id}`);
+  }
+});
+
+test("instant-answer rules are case-insensitive allow rules that outrank the redirect", () => {
+  const redirect = artifacts.filterRules.find((r) => r.action.type === "redirect");
+  for (const rule of artifacts.instantAnswerRules) {
+    assert.equal(rule.action.type, "allow");
+    assert.equal(rule.condition.isUrlFilterCaseSensitive, false);
+    assert.ok(rule.priority > redirect.priority);
+  }
+});
+
+test("manifest lists both rulesets", () => {
+  const ids = manifest.declarative_net_request.rule_resources.map((r) => r.id);
+  assert.deepEqual(ids, ["aiob_ruleset", "aiob_instant_answers"]);
 });

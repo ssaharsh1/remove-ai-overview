@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Desativar Visão geral criada por IA e Modo IA do Google — Só web"
+  },
+  "extDescription": {
+    "message": "Remove a Visão geral criada por IA (AI Overviews) e o Modo IA do Google com o próprio filtro Web. Não quebra quando o Google muda."
+  },
+  "actionTitle": {
+    "message": "Desativar Visão geral criada por IA — clique para configurar"
+  },
+  "commandToggle": {
+    "message": "Alternar esta pesquisa entre resultados sem IA e completos"
+  }
+}

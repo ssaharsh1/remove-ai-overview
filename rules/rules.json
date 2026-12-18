@@ -1,19 +1,208 @@
 [
   {
-    "id": 1,
+    "id": 10,
     "priority": 2,
     "action": {
       "type": "allow"
     },
     "condition": {
-      "regexFilter": "[?&](udm=|aiob_bypass=)",
+      "regexFilter": "[?&](udm|tbm|aiob_bypass)=",
+      "requestDomains": [
+        "google.com",
+        "google.co.uk",
+        "google.de",
+        "google.fr",
+        "google.ca",
+        "google.com.au",
+        "google.co.jp",
+        "google.co.in",
+        "google.com.br",
+        "google.es",
+        "google.it",
+        "google.nl",
+        "google.ru",
+        "google.pl",
+        "google.co.kr",
+        "google.com.mx",
+        "google.co.za",
+        "google.com.tr",
+        "google.se",
+        "google.ch",
+        "google.be",
+        "google.at",
+        "google.dk",
+        "google.fi",
+        "google.no",
+        "google.ie",
+        "google.pt",
+        "google.gr",
+        "google.cz",
+        "google.hu",
+        "google.ro",
+        "google.sk",
+        "google.bg",
+        "google.hr",
+        "google.si",
+        "google.lt",
+        "google.lv",
+        "google.ee",
+        "google.co.il",
+        "google.ae",
+        "google.com.sg",
+        "google.com.my",
+        "google.co.th",
+        "google.com.ph",
+        "google.com.vn",
+        "google.com.hk",
+        "google.com.tw",
+        "google.co.nz",
+        "google.com.ar",
+        "google.ad",
+        "google.com.af",
+        "google.com.ag",
+        "google.al",
+        "google.am",
+        "google.co.ao",
+        "google.as",
+        "google.az",
+        "google.ba",
+        "google.com.bd",
+        "google.bf",
+        "google.com.bh",
+        "google.bi",
+        "google.bj",
+        "google.com.bn",
+        "google.com.bo",
+        "google.bs",
+        "google.bt",
+        "google.co.bw",
+        "google.by",
+        "google.com.bz",
+        "google.cd",
+        "google.cf",
+        "google.cg",
+        "google.ci",
+        "google.co.ck",
+        "google.cl",
+        "google.cm",
+        "google.cn",
+        "google.com.co",
+        "google.co.cr",
+        "google.com.cu",
+        "google.cv",
+        "google.com.cy",
+        "google.dj",
+        "google.dm",
+        "google.com.do",
+        "google.dz",
+        "google.com.ec",
+        "google.com.eg",
+        "google.com.et",
+        "google.com.fj",
+        "google.fm",
+        "google.ga",
+        "google.ge",
+        "google.gg",
+        "google.com.gh",
+        "google.com.gi",
+        "google.gl",
+        "google.gm",
+        "google.com.gt",
+        "google.gy",
+        "google.hn",
+        "google.ht",
+        "google.co.id",
+        "google.im",
+        "google.iq",
+        "google.is",
+        "google.je",
+        "google.com.jm",
+        "google.jo",
+        "google.co.ke",
+        "google.com.kh",
+        "google.ki",
+        "google.kg",
+        "google.com.kw",
+        "google.kz",
+        "google.la",
+        "google.com.lb",
+        "google.li",
+        "google.lk",
+        "google.co.ls",
+        "google.lu",
+        "google.com.ly",
+        "google.co.ma",
+        "google.md",
+        "google.me",
+        "google.mg",
+        "google.mk",
+        "google.ml",
+        "google.com.mm",
+        "google.mn",
+        "google.com.mt",
+        "google.mu",
+        "google.mv",
+        "google.mw",
+        "google.co.mz",
+        "google.com.na",
+        "google.com.ng",
+        "google.com.ni",
+        "google.ne",
+        "google.com.np",
+        "google.nr",
+        "google.nu",
+        "google.com.om",
+        "google.com.pa",
+        "google.com.pe",
+        "google.com.pg",
+        "google.com.pk",
+        "google.pn",
+        "google.com.pr",
+        "google.ps",
+        "google.com.py",
+        "google.com.qa",
+        "google.rw",
+        "google.com.sa",
+        "google.com.sb",
+        "google.sc",
+        "google.sh",
+        "google.com.sl",
+        "google.sn",
+        "google.so",
+        "google.sm",
+        "google.sr",
+        "google.st",
+        "google.com.sv",
+        "google.td",
+        "google.tg",
+        "google.com.tj",
+        "google.tl",
+        "google.tm",
+        "google.tn",
+        "google.to",
+        "google.tt",
+        "google.co.tz",
+        "google.com.ua",
+        "google.co.ug",
+        "google.com.uy",
+        "google.co.uz",
+        "google.com.vc",
+        "google.co.ve",
+        "google.co.vi",
+        "google.vu",
+        "google.ws",
+        "google.rs",
+        "google.co.zm",
+        "google.co.zw",
+        "google.cat"
+      ],
       "resourceTypes": [
         "main_frame"
       ]
     }
   },
   {
-    "id": 100,
+    "id": 20,
     "priority": 1,
     "action": {
       "type": "redirect",
@@ -22,791 +211,196 @@
       }
     },
     "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 101,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.co\\.uk/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 102,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.de/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 103,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.fr/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 104,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.ca/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 105,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.au/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 106,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.co\\.jp/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 107,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.co\\.in/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 108,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.br/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 109,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.es/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 110,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.it/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 111,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.nl/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 112,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.ru/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 113,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.pl/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 114,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.co\\.kr/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 115,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.mx/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 116,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.co\\.za/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 117,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.tr/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 118,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.se/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 119,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.ch/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 120,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.be/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 121,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.at/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 122,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.dk/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 123,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.fi/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 124,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.no/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 125,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.ie/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 126,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.pt/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 127,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.gr/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 128,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.cz/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 129,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.hu/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 130,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.ro/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 131,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.sk/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 132,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.bg/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 133,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.hr/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 134,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.si/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 135,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.lt/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 136,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.lv/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 137,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.ee/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 138,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.co\\.il/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 139,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.ae/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 140,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.sa/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 141,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.sg/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 142,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.my/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 143,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.co\\.th/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 144,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.ph/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 145,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.vn/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 146,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.hk/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 147,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.tw/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 148,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.co\\.nz/search\\?",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 149,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "regexSubstitution": "\\0udm=14&"
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com\\.ar/search\\?",
+      "regexFilter": "^https?://(www\\.)?google\\.[a-z.]+/search\\?",
+      "requestDomains": [
+        "google.com",
+        "google.co.uk",
+        "google.de",
+        "google.fr",
+        "google.ca",
+        "google.com.au",
+        "google.co.jp",
+        "google.co.in",
+        "google.com.br",
+        "google.es",
+        "google.it",
+        "google.nl",
+        "google.ru",
+        "google.pl",
+        "google.co.kr",
+        "google.com.mx",
+        "google.co.za",
+        "google.com.tr",
+        "google.se",
+        "google.ch",
+        "google.be",
+        "google.at",
+        "google.dk",
+        "google.fi",
+        "google.no",
+        "google.ie",
+        "google.pt",
+        "google.gr",
+        "google.cz",
+        "google.hu",
+        "google.ro",
+        "google.sk",
+        "google.bg",
+        "google.hr",
+        "google.si",
+        "google.lt",
+        "google.lv",
+        "google.ee",
+        "google.co.il",
+        "google.ae",
+        "google.com.sg",
+        "google.com.my",
+        "google.co.th",
+        "google.com.ph",
+        "google.com.vn",
+        "google.com.hk",
+        "google.com.tw",
+        "google.co.nz",
+        "google.com.ar",
+        "google.ad",
+        "google.com.af",
+        "google.com.ag",
+        "google.al",
+        "google.am",
+        "google.co.ao",
+        "google.as",
+        "google.az",
+        "google.ba",
+        "google.com.bd",
+        "google.bf",
+        "google.com.bh",
+        "google.bi",
+        "google.bj",
+        "google.com.bn",
+        "google.com.bo",
+        "google.bs",
+        "google.bt",
+        "google.co.bw",
+        "google.by",
+        "google.com.bz",
+        "google.cd",
+        "google.cf",
+        "google.cg",
+        "google.ci",
+        "google.co.ck",
+        "google.cl",
+        "google.cm",
+        "google.cn",
+        "google.com.co",
+        "google.co.cr",
+        "google.com.cu",
+        "google.cv",
+        "google.com.cy",
+        "google.dj",
+        "google.dm",
+        "google.com.do",
+        "google.dz",
+        "google.com.ec",
+        "google.com.eg",
+        "google.com.et",
+        "google.com.fj",
+        "google.fm",
+        "google.ga",
+        "google.ge",
+        "google.gg",
+        "google.com.gh",
+        "google.com.gi",
+        "google.gl",
+        "google.gm",
+        "google.com.gt",
+        "google.gy",
+        "google.hn",
+        "google.ht",
+        "google.co.id",
+        "google.im",
+        "google.iq",
+        "google.is",
+        "google.je",
+        "google.com.jm",
+        "google.jo",
+        "google.co.ke",
+        "google.com.kh",
+        "google.ki",
+        "google.kg",
+        "google.com.kw",
+        "google.kz",
+        "google.la",
+        "google.com.lb",
+        "google.li",
+        "google.lk",
+        "google.co.ls",
+        "google.lu",
+        "google.com.ly",
+        "google.co.ma",
+        "google.md",
+        "google.me",
+        "google.mg",
+        "google.mk",
+        "google.ml",
+        "google.com.mm",
+        "google.mn",
+        "google.com.mt",
+        "google.mu",
+        "google.mv",
+        "google.mw",
+        "google.co.mz",
+        "google.com.na",
+        "google.com.ng",
+        "google.com.ni",
+        "google.ne",
+        "google.com.np",
+        "google.nr",
+        "google.nu",
+        "google.com.om",
+        "google.com.pa",
+        "google.com.pe",
+        "google.com.pg",
+        "google.com.pk",
+        "google.pn",
+        "google.com.pr",
+        "google.ps",
+        "google.com.py",
+        "google.com.qa",
+        "google.rw",
+        "google.com.sa",
+        "google.com.sb",
+        "google.sc",
+        "google.sh",
+        "google.com.sl",
+        "google.sn",
+        "google.so",
+        "google.sm",
+        "google.sr",
+        "google.st",
+        "google.com.sv",
+        "google.td",
+        "google.tg",
+        "google.com.tj",
+        "google.tl",
+        "google.tm",
+        "google.tn",
+        "google.to",
+        "google.tt",
+        "google.co.tz",
+        "google.com.ua",
+        "google.co.ug",
+        "google.com.uy",
+        "google.co.uz",
+        "google.com.vc",
+        "google.co.ve",
+        "google.co.vi",
+        "google.vu",
+        "google.ws",
+        "google.rs",
+        "google.co.zm",
+        "google.co.zw",
+        "google.cat"
+      ],
       "resourceTypes": [
         "main_frame"
       ]

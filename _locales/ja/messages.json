@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Google の AI による概要と AI モードをオフ — ウェブの検索結果のみ"
+  },
+  "extDescription": {
+    "message": "Google 検索の「AI による概要」(AI Overviews) と AI モードを、Google 純正のウェブフィルタで非表示に。レイアウトが変わっても壊れません。"
+  },
+  "actionTitle": {
+    "message": "AI による概要をオフ — クリックして設定"
+  },
+  "commandToggle": {
+    "message": "この検索を AI なしの結果と通常の結果で切り替える"
+  }
+}

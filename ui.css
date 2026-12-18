@@ -1,0 +1,194 @@
+/* Shared by popup.html and welcome.html.
+   Google's own results-page palette, not an invented one: link blue for the
+   accent, Google's text gray and off-white for ink and background. No
+   violet/indigo "AI" gradients, and no red (it reads as an error, and it's
+   what other AI Overview blockers use). */
+:root {
+  --paper: #f8f9fa;
+  --card: #ffffff;
+  --ink: #202124;
+  --muted: #5f6368;
+  --line: #dadce0;
+  --signal: #1a0dab;
+  --signal-ink: #ffffff;
+  --signal-soft: rgba(26, 13, 171, 0.1);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #202124;
+    --card: #2a2b2e;
+    --ink: #f8f9fa;
+    --muted: #9aa0a6;
+    --line: #3c4043;
+    --signal: #8ab4f8;
+    --signal-ink: #202124;
+    --signal-soft: rgba(138, 180, 248, 0.16);
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+[hidden] {
+  display: none !important;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+  flex-shrink: 0;
+}
+.dot.dot-off {
+  background: var(--muted);
+}
+
+/* Signature element: the actual mechanism, the URL parameter this extension
+   adds, rather than a decorative graphic. */
+.url-chip {
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.url-chip .added {
+  color: var(--signal);
+  background: var(--signal-soft);
+  border-radius: 4px;
+  padding: 1px 3px;
+  font-weight: 600;
+}
+
+.switch-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+}
+label.switch-row {
+  cursor: pointer;
+}
+.switch-row.is-disabled {
+  opacity: 0.5;
+}
+.switch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.switch-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.switch-desc {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: var(--line);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin: 2px 0 0;
+  transition: background 150ms ease;
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 150ms ease;
+}
+.switch:checked {
+  background: var(--signal);
+}
+.switch:checked::before {
+  transform: translateX(15px);
+}
+.switch:disabled {
+  cursor: default;
+}
+
+.button {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font: 600 12px/1 var(--sans);
+  padding: 7px 12px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.button:hover {
+  filter: brightness(1.1);
+}
+.button.secondary {
+  background: transparent;
+  color: var(--signal);
+  border: 1px solid var(--line);
+}
+
+.text-link {
+  color: var(--signal);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+.text-link:hover {
+  text-decoration: underline;
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--card);
+}
+
+.switch:focus-visible,
+.button:focus-visible,
+.text-link:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::before {
+    transition: none;
+  }
+}

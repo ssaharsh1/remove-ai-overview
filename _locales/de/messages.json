@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Übersicht mit KI & KI-Modus in Google ausschalten — nur Webergebnisse"
+  },
+  "extDescription": {
+    "message": "Entfernt „Übersicht mit KI“ (AI Overviews) und den KI-Modus mit Googles eigenem Web-Filter. Bleibt stabil bei Layout-Änderungen."
+  },
+  "actionTitle": {
+    "message": "Übersicht mit KI ausschalten — klicken für Einstellungen"
+  },
+  "commandToggle": {
+    "message": "Diese Suche zwischen KI-freien und vollständigen Ergebnissen umschalten"
+  }
+}

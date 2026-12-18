@@ -1,51 +1,57 @@
-// Service worker. Keeps default settings and the DNR ruleset's on/off state
-// in sync on every install/update. Settings themselves live in the popup
-// (popup.html/popup.js) — there's no separate options page or
-// action.onClicked handler, since default_popup already owns the icon click.
-//
-// The actual Chrome-API mechanics (DNR toggling) live in
-// lib/settingsSync.js, shared with popup.js — which in turn needs
-// urlTransform.js loaded first.
-importScripts("lib/urlTransform.js", "lib/settingsSync.js");
-const { fetchJson, syncFilterEnabled } = self.AiobSettingsSync;
-
-const DEFAULTS = {
-  aiobFilterEnabled: true,
-  aiobEscapeHatchEnabled: true,
-};
-
-chrome.runtime.onInstalled.addListener(async () => {
-  await applyDefaults();
-  await reconcileFilterEnabled();
-});
-
-// Belt-and-suspenders alongside onInstalled: a plain browser restart should
-// already preserve DNR disabled-rule state per Chrome's docs, but this is
-// cheap insurance against reload/restart edge cases onInstalled doesn't
-// reliably cover. popup.js does the same reassertion on every popup open,
-// which is the primary defense — this just covers the case where the popup
-// never gets opened after a restart.
-chrome.runtime.onStartup.addListener(async () => {
-  await reconcileFilterEnabled();
-});
-
-async function applyDefaults() {
-  const stored = await chrome.storage.sync.get(Object.keys(DEFAULTS));
-  const toSet = {};
-  for (const [key, value] of Object.entries(DEFAULTS)) {
-    if (stored[key] === undefined) toSet[key] = value;
-  }
-  if (Object.keys(toSet).length > 0) {
-    await chrome.storage.sync.set(toSet);
-  }
+// Service worker (Chrome) / event page (Firefox, which loads the lib files
+// itself via background.scripts). Keeps the DNR rulesets and the dynamic
+// content script in line with settings and permissions, opens the welcome
+// page on first install, and handles the keyboard shortcut.
+if (typeof importScripts === "function") {
+  importScripts("lib/config.js", "lib/urlTransform.js", "lib/settingsSync.js");
 }
 
-// chrome.declarativeNetRequest.updateStaticRules()'s disabled-rule state is
-// persisted across browser restarts but NOT across extension updates
-// (confirmed in Chrome's docs), so re-derive it from storage every time
-// onInstalled fires, not just on first install.
-async function reconcileFilterEnabled() {
-  const { aiobFilterEnabled } = await chrome.storage.sync.get(["aiobFilterEnabled"]);
-  const redirectRuleIds = await fetchJson("rules/redirectRuleIds.json");
-  await syncFilterEnabled(aiobFilterEnabled !== false, redirectRuleIds);
+const { DEFAULT_SETTINGS, LOCAL_KEYS, UNINSTALL_URL } = self.AiobConfig;
+const { getSettings, getStats, syncRulesets, syncOptionalContentScripts } = self.AiobSettingsSync;
+const { isGoogleSearchUrl, isFilteredView, buildBypassUrl, buildFilteredUrl } = self.AiobUrlTransform;
+
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  await applyDefaults();
+  await initStats();
+  await reconcile();
+  if (UNINSTALL_URL) chrome.runtime.setUninstallURL(UNINSTALL_URL);
+  if (reason === "install") {
+    chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
+  }
+});
+
+// Enabled rulesets survive a browser restart, but reasserting them is cheap
+// insurance; the popup also does this on every open.
+chrome.runtime.onStartup.addListener(reconcile);
+
+chrome.permissions.onAdded.addListener(syncOptionalContentScripts);
+chrome.permissions.onRemoved.addListener(syncOptionalContentScripts);
+
+chrome.commands.onCommand.addListener(async (command) => {
+  if (command !== "toggle-original-results") return;
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab || !tab.url || !isGoogleSearchUrl(tab.url)) return;
+  const target = isFilteredView(tab.url) ? buildBypassUrl(tab.url) : buildFilteredUrl(tab.url);
+  await chrome.tabs.update(tab.id, { url: target });
+});
+
+async function reconcile() {
+  await syncRulesets(await getSettings());
+  await syncOptionalContentScripts();
+}
+
+async function applyDefaults() {
+  const stored = await chrome.storage.sync.get(Object.keys(DEFAULT_SETTINGS));
+  const toSet = {};
+  for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
+    if (stored[key] === undefined) toSet[key] = value;
+  }
+  if (Object.keys(toSet).length > 0) await chrome.storage.sync.set(toSet);
+}
+
+// Existing users updating from v1.2 have no stats yet; they start counting
+// now, like a fresh install.
+async function initStats() {
+  const { [LOCAL_KEYS.stats]: stats } = await chrome.storage.local.get(LOCAL_KEYS.stats);
+  if (!stats) await chrome.storage.local.set({ [LOCAL_KEYS.stats]: await getStats() });
 }

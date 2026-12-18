@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Desactivar resúmenes de IA y Modo IA en Google — Solo resultados web"
+  },
+  "extDescription": {
+    "message": "Quita los resúmenes de IA (AI Overviews) y el Modo IA de Google con su propio filtro Web. No falla cuando Google cambia su diseño."
+  },
+  "actionTitle": {
+    "message": "Desactivar resúmenes de IA — haz clic para ver los ajustes"
+  },
+  "commandToggle": {
+    "message": "Cambiar esta búsqueda entre resultados sin IA y completos"
+  }
+}

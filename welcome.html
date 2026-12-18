@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome: Turn Off AI Overviews</title>
+    <link rel="icon" href="icons/icon32.png" />
+    <link rel="stylesheet" href="ui.css" />
+    <style>
+      body {
+        margin: 0;
+        line-height: 1.5;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 56px 24px 64px;
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .eyebrow img {
+        width: 24px;
+        height: 24px;
+      }
+      h1 {
+        font-size: 34px;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 14px 0 10px;
+      }
+      .lede {
+        font-size: 16px;
+        color: var(--muted);
+        margin: 0;
+        max-width: 60ch;
+      }
+      .hero-chip {
+        margin: 24px 0 20px;
+        font-size: 14px;
+        padding: 14px 16px;
+        background: var(--card);
+      }
+      .button {
+        font-size: 14px;
+        padding: 11px 18px;
+      }
+      .callout {
+        margin-top: 28px;
+        padding: 16px 18px;
+        border: 1px solid var(--signal);
+        border-radius: 12px;
+        background: var(--signal-soft);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        justify-content: space-between;
+      }
+      .callout p {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+        margin-top: 36px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 18px;
+      }
+      .card h2 {
+        font-size: 14px;
+        margin: 0 0 6px;
+      }
+      .card p {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0;
+      }
+      footer {
+        margin-top: 40px;
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+      }
+      footer .text-link {
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow"><img src="icons/icon48.png" alt="" /> Turn Off AI Overviews is on</div>
+      <h1>Your Google searches now open without AI Overviews.</h1>
+      <p class="lede">
+        Each search goes to Google's own <strong>Web</strong> results view. AI Overviews and AI Mode
+        aren't part of it, so nothing needs to be hidden and nothing breaks when Google redesigns the page.
+      </p>
+
+      <div class="url-chip hero-chip">google.com/search?q=why+is+the+sky+blue<span class="added">&amp;udm=14</span></div>
+
+      <a class="button" id="tryIt" href="https://www.google.com/search?q=why+is+the+sky+blue">Try a search →</a>
+
+      <div class="callout" id="countryCallout" hidden>
+        <div>
+          <strong id="countryTitle"></strong>
+          <p id="countryDesc"></p>
+        </div>
+        <button type="button" class="button" id="countryButton">Turn it on</button>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Pin it to your toolbar</h2>
+          <p>Click the puzzle-piece icon next to the address bar, then the pin next to <em>Turn Off AI Overviews</em>. The settings live there.</p>
+        </section>
+        <section class="card">
+          <h2>Want the full page for one search?</h2>
+          <p id="fullPageTip">Click Google's <strong>All</strong> tab or the <strong>Show original results</strong> button. Your next search is AI-free again.</p>
+        </section>
+        <section class="card">
+          <h2>Instant answers still work</h2>
+          <p>Weather, calculator, conversions, time zones and scores skip the filter, since Google rarely puts AI Overviews on them. You can change this in the settings.</p>
+        </section>
+      </div>
+
+      <footer>
+        <span>No account, no tracking, and nothing leaves your browser.</span>
+        <button type="button" class="text-link" id="allDomainsLink" hidden>Use Google in another country? Turn it on for every Google domain</button>
+        <a class="text-link" id="sourceLink" target="_blank" rel="noopener noreferrer">Source code</a>
+      </footer>
+    </main>
+
+    <script src="lib/config.js"></script>
+    <script src="lib/urlTransform.js"></script>
+    <script src="lib/settingsSync.js"></script>
+    <script src="welcome.js"></script>
+  </body>
+</html>

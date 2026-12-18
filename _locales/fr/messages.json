@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Désactiver les Aperçus IA et le Mode IA de Google — Résultats Web"
+  },
+  "extDescription": {
+    "message": "Supprime les Aperçus IA (AI Overviews) et le Mode IA avec le filtre Web de Google lui-même. Résiste aux changements de mise en page."
+  },
+  "actionTitle": {
+    "message": "Désactiver les Aperçus IA — cliquez pour les réglages"
+  },
+  "commandToggle": {
+    "message": "Basculer cette recherche entre résultats sans IA et complets"
+  }
+}

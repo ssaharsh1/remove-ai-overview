@@ -1,0 +1,31 @@
+# Weekly check against live Google Search. The extension depends on how
+# Google handles udm=14 and its view tabs; if Google changes that, this fails
+# (and GitHub emails the repo owner) before the reviews do.
+#
+# Google sometimes answers CI machines with a bot check. Those tests are
+# skipped, not failed; if a run shows everything skipped, run
+# `HEADED=1 npm run test:e2e:live` on your own machine instead.
+name: Live Google canary
+
+on:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays 09:17 UTC
+  workflow_dispatch:
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:live
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/

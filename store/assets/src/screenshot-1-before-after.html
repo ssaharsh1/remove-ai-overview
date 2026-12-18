@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="shared.css">
+<style>
+  body { width: 1280px; height: 800px; padding: 56px 64px; }
+  h1 { font-size: 46px; letter-spacing: -0.025em; margin: 0; }
+  h1 span { color: var(--signal); }
+  .sub { font-size: 19px; color: var(--muted); margin: 10px 0 32px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  figure { margin: 0; }
+  figcaption { font-size: 14px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px 4px; }
+  .after figcaption { color: var(--signal); }
+  .serp { height: 470px; }
+</style></head>
+<body>
+  <h1>Same search. <span>No AI Overview.</span></h1>
+  <p class="sub">Google's own Web results view, so it keeps working when Google redesigns the page.</p>
+  <div class="compare">
+    <figure class="before">
+      <figcaption>Before</figcaption>
+      <div class="serp">
+        <div class="bar">why is the sky blue</div>
+        <div class="tabs"><b>All</b><span>Images</span><span>Videos</span><span>News</span><span>Web</span></div>
+        <div class="aio">
+          <div class="label">AI Overview</div>
+          <div class="line" style="width:96%"></div><div class="line" style="width:88%"></div>
+          <div class="line" style="width:93%"></div><div class="line" style="width:70%"></div>
+          <div class="line" style="width:90%"></div><div class="line" style="width:82%"></div>
+          <div class="line" style="width:60%"></div>
+        </div>
+        <div class="result"><div class="site">physicsnotes.org</div><div class="title">Why is the sky blue? Rayleigh scattering</div><div class="line" style="width:92%"></div></div>
+      </div>
+    </figure>
+    <figure class="after">
+      <figcaption>With Turn Off AI Overviews</figcaption>
+      <div class="serp">
+        <div class="bar">why is the sky blue</div>
+        <div class="tabs"><span>All</span><span>Images</span><span>Videos</span><span>News</span><b>Web</b></div>
+        <div class="result"><div class="site">physicsnotes.org</div><div class="title">Why is the sky blue? Rayleigh scattering</div><div class="line" style="width:92%"></div><div class="line" style="width:70%"></div></div>
+        <div class="result"><div class="site">atmosphere101.net</div><div class="title">The science of a blue sky, explained</div><div class="line" style="width:88%"></div><div class="line" style="width:64%"></div></div>
+        <div class="result"><div class="site">askascientist.org</div><div class="title">Why isn't the sky violet?</div><div class="line" style="width:95%"></div><div class="line" style="width:58%"></div></div>
+        <div class="result"><div class="site">weatherschool.net</div><div class="title">Sky colors at sunrise and sunset</div><div class="line" style="width:84%"></div></div>
+      </div>
+    </figure>
+  </div>
+</body></html>

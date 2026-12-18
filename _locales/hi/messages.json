@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Google के AI ओवरव्यू और AI मोड बंद करें — सिर्फ़ वेब नतीजे"
+  },
+  "extDescription": {
+    "message": "Google सर्च से AI ओवरव्यू (AI Overviews) और AI मोड हटाता है, Google के अपने Web फ़िल्टर से। लेआउट बदलने पर भी काम करता है।"
+  },
+  "actionTitle": {
+    "message": "AI ओवरव्यू बंद करें — सेटिंग के लिए क्लिक करें"
+  },
+  "commandToggle": {
+    "message": "इस खोज को AI-मुक्त और पूरे नतीजों के बीच बदलें"
+  }
+}
