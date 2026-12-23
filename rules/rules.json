@@ -1,7 +1,7 @@
 [
   {
     "id": 10,
-    "priority": 2,
+    "priority": 4,
     "action": {
       "type": "allow"
     },

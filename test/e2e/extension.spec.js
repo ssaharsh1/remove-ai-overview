@@ -10,6 +10,7 @@
 const { test: base, expect, chromium } = require("@playwright/test");
 const path = require("path");
 const { startFakeGoogle } = require("./fakeGoogle.js");
+const { INSTANT_ANSWER_QUERIES, FILTERED_QUERIES } = require("../fixtures/instantAnswerQueries.js");
 
 const EXTENSION_DIR = path.join(__dirname, "..", "..", "dist", "chrome");
 const LIVE = process.env.E2E_TARGET === "live";
@@ -90,6 +91,35 @@ test("every DNR regex compiles within Chrome's limits", async ({ serviceWorker }
   expect(failures).toEqual([]);
 });
 
+test("Chrome's rule matcher agrees with the test queries", async ({ serviceWorker }) => {
+  const wrong = await serviceWorker.evaluate(
+    async ([instant, filtered]) => {
+      const bad = [];
+      // The winning rule decides: is the search redirected to the Web view?
+      const isFiltered = async (url) => {
+        const { matchedRules } = await chrome.declarativeNetRequest.testMatchOutcome({ url, type: "main_frame" });
+        const [rule] = matchedRules;
+        return Boolean(rule) && (rule.ruleId === 20 || rule.ruleId >= 5000);
+      };
+      const check = async (q, expected) => {
+        for (const encoded of [new URLSearchParams({ q }).toString().slice(2), encodeURIComponent(q)]) {
+          const url = `https://www.google.com/search?q=${encoded}`;
+          if ((await isFiltered(url)) !== expected) bad.push(`${q} (${encoded})`);
+          if (await isFiltered(`${url}&udm=2`)) bad.push(`${q} in Images`);
+        }
+      };
+      for (const q of instant) await check(q, false);
+      for (const q of filtered) await check(q, true);
+      for (const url of ["https://www.google.com/maps?q=best+pizza", "https://www.google.com/url?q=how+to"]) {
+        if (await isFiltered(url)) bad.push(url);
+      }
+      return bad;
+    },
+    [INSTANT_ANSWER_QUERIES, FILTERED_QUERIES]
+  );
+  expect(wrong).toEqual([]);
+});
+
 test("first install opens the welcome page and enables both rulesets", async ({ context, serviceWorker }) => {
   await expect
     .poll(() => context.pages().some((p) => p.url().endsWith("/welcome.html")))
@@ -139,6 +169,25 @@ test("instant-answer searches skip the filter, unless that setting is off", asyn
   await setSettings(serviceWorker, { aiobKeepInstantAnswers: false });
   url = await search(page, "https://www.google.com/search?q=weather+in+chicago");
   expect(params(url).udm).toBe("14");
+});
+
+test("Google still shows no AI Overview on searches that skip the filter", async ({ context }) => {
+  test.skip(!LIVE, "only live Google can answer this");
+  const page = await context.newPage();
+  for (const q of ["weather in chicago", "time in london", "5 km to miles", "100 usd to eur", "45*12", "nba standings"]) {
+    await search(page, `https://www.google.com/search?${new URLSearchParams({ q })}`);
+    await page.waitForTimeout(2500); // AI Overviews can load after the page does
+    await expect(page.getByText("AI Overview", { exact: true }), q).toHaveCount(0);
+  }
+});
+
+test("searches that only mention an instant-answer word are still filtered", async ({ context }) => {
+  const page = await context.newPage();
+  for (const q of ["how+does+weather+affect+mood", "weather+patterns", "sat+scores+needed+for+harvard"]) {
+    const url = await search(page, `https://www.google.com/search?q=${q}`);
+    expect(url.searchParams.getAll("udm")).toEqual(["14"]);
+    await expect(page.getByText("AI Overview", { exact: true })).toHaveCount(0);
+  }
 });
 
 test("'Show original results' loads the full page for that search only", async ({ context }) => {

@@ -23,7 +23,9 @@ rollout, a Google event). Have these ready to go that day.
 >
 > Things I had to work around:
 > - The Web view drops instant answers (weather, calculator, conversions). A
->   second, higher-priority ruleset lets ~30 query patterns through unfiltered.
+>   second, higher-priority ruleset lets searches like "weather in chicago" or
+>   "5 km to miles" through unfiltered, but only when that's the whole query,
+>   and only for kinds of search where Google wasn't showing an AI Overview.
 >   Chrome compiles DNR regexes with RE2 under a small memory cap, so the
 >   patterns are split into many small rules, and a browser test checks each
 >   one with isRegexSupported().

@@ -10,6 +10,8 @@ const {
   REDIRECT_SUBSTITUTION,
   EXEMPT_REGEX,
   INSTANT_ANSWER_PATTERNS,
+  NOT_INSTANT_ANSWER_PATTERNS,
+  FILTER_UDM,
 } = require("../lib/urlTransform.js");
 
 const ROOT = path.join(__dirname, "..");
@@ -27,9 +29,12 @@ const PATHS = {
 const EXEMPT_RULE_ID = 10;
 const REDIRECT_RULE_ID = 20;
 const INSTANT_ANSWER_ID_START = 1000;
+const NOT_INSTANT_ANSWER_ID_START = 5000;
 
-// Priorities: instant answers (3) > exempt (2) > redirect (1).
-const PRIORITY = { redirect: 1, exempt: 2, instantAnswer: 3 };
+// Highest wins. A request that already picked a view is always left alone; then
+// look-alikes of instant answers are filtered; then instant answers skip the
+// filter; everything else is redirected.
+const PRIORITY = { redirect: 1, instantAnswer: 2, notInstantAnswer: 3, exempt: 4 };
 
 const googleDomains = (tlds) => tlds.map((tld) => `google.${tld}`);
 const hostPatterns = (tlds, suffix) =>
@@ -53,17 +58,28 @@ function computeArtifacts() {
     },
   ];
 
-  const instantAnswerRules = INSTANT_ANSWER_PATTERNS.map((regexFilter, index) => ({
-    id: INSTANT_ANSWER_ID_START + index,
-    priority: PRIORITY.instantAnswer,
-    action: { type: "allow" },
-    condition: {
-      regexFilter,
-      isUrlFilterCaseSensitive: false,
-      requestDomains,
-      resourceTypes: ["main_frame"],
-    },
-  }));
+  const instantAnswerRules = [
+    ...INSTANT_ANSWER_PATTERNS.map((regexFilter, index) => ({
+      id: INSTANT_ANSWER_ID_START + index,
+      priority: PRIORITY.instantAnswer,
+      action: { type: "allow" },
+      // No requestDomains: an allow rule can only cancel this extension's own
+      // redirects, which are limited to Google. Repeating 187 domains in each of
+      // these rules would add about 1 MB.
+      condition: { regexFilter, isUrlFilterCaseSensitive: false, resourceTypes: ["main_frame"] },
+    })),
+    ...NOT_INSTANT_ANSWER_PATTERNS.map((regexFilter, index) => ({
+      id: NOT_INSTANT_ANSWER_ID_START + index,
+      priority: PRIORITY.notInstantAnswer,
+      action: {
+        type: "redirect",
+        redirect: {
+          transform: { queryTransform: { addOrReplaceParams: [{ key: "udm", value: FILTER_UDM }] } },
+        },
+      },
+      condition: { regexFilter, isUrlFilterCaseSensitive: false, requestDomains, resourceTypes: ["main_frame"] },
+    })),
+  ];
 
   return {
     filterRules,

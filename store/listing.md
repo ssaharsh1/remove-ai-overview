@@ -48,8 +48,9 @@ Google doesn't offer an off switch for AI Overviews. It does have a "Web" filter
 WHY IT DOESN'T BREAK
 Most AI Overview blockers hide parts of Google's page, so they stop working whenever Google changes its design. This one asks Google for its own Web results view instead. There's nothing to hide, and redesigns don't affect it.
 
-EVERYTHING ELSE STILL WORKS
-• Instant answers stay: weather, calculator, unit and currency conversions, time zones, sports scores and stock prices skip the filter. (You can switch this off.)
+KEEP THE PARTS OF GOOGLE YOU USE
+• Everyday answer cards stay: weather, calculator, unit and currency conversions, time zones and sports scores skip the filter. (You can switch this off.)
+• Other cards, like translate or stock prices, are one click away with "Show original results". Google often puts AI Overviews on those, so they are filtered.
 • Images, Videos, News and Shopping are left alone.
 • Want the AI Overview for one search? Click Google's All tab or the "Show original results" button, or press Alt+Shift+O (Ctrl+Shift+O on Mac). Your next search is AI-free again.
 

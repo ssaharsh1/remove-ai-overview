@@ -38,21 +38,30 @@ test("v1.2 rule ids are never reused (their disabled state can survive updates)"
   }
 });
 
-test("every rule is limited to Google domains and top-level navigations", () => {
+test("every rule is limited to top-level navigations, and every redirect to Google domains", () => {
   const expected = ALL_TLDS.map((tld) => `google.${tld}`);
   for (const rule of [...artifacts.filterRules, ...artifacts.instantAnswerRules]) {
-    assert.deepEqual(rule.condition.requestDomains, expected, `rule ${rule.id}`);
+    if (rule.action.type === "redirect") {
+      assert.deepEqual(rule.condition.requestDomains, expected, `rule ${rule.id}`);
+    }
     assert.deepEqual(rule.condition.resourceTypes, ["main_frame"], `rule ${rule.id}`);
   }
 });
 
-test("instant-answer rules are case-insensitive allow rules that outrank the redirect", () => {
-  const redirect = artifacts.filterRules.find((r) => r.action.type === "redirect");
-  for (const rule of artifacts.instantAnswerRules) {
-    assert.equal(rule.action.type, "allow");
-    assert.equal(rule.condition.isUrlFilterCaseSensitive, false);
-    assert.ok(rule.priority > redirect.priority);
+test("priorities: own view > exclusions > instant answers > redirect", () => {
+  const { filterRules, instantAnswerRules } = artifacts;
+  const exempt = filterRules.find((r) => r.action.type === "allow");
+  const redirect = filterRules.find((r) => r.action.type === "redirect");
+  const allowed = instantAnswerRules.filter((r) => r.action.type === "allow");
+  const excluded = instantAnswerRules.filter((r) => r.action.type === "redirect");
+  assert.ok(allowed.length > 0 && excluded.length > 0);
+  assert.equal(allowed.length + excluded.length, instantAnswerRules.length);
+  for (const rule of allowed) assert.ok(rule.priority > redirect.priority);
+  for (const rule of excluded) {
+    assert.ok(rule.priority > allowed[0].priority && rule.priority < exempt.priority);
+    assert.deepEqual(rule.action.redirect.transform.queryTransform.addOrReplaceParams, [{ key: "udm", value: "14" }]);
   }
+  for (const rule of instantAnswerRules) assert.equal(rule.condition.isUrlFilterCaseSensitive, false);
 });
 
 test("manifest lists both rulesets", () => {

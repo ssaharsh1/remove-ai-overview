@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const T = require("../lib/urlTransform.js");
+const { INSTANT_ANSWER_QUERIES, FILTERED_QUERIES } = require("./fixtures/instantAnswerQueries.js");
 
 // Builds a search URL the way a browser would: form-encoded (spaces as "+"),
 // or with %20 for spaces, which Chrome's omnibox sometimes produces.
@@ -76,71 +77,6 @@ test("malformed URLs fail closed instead of throwing", () => {
   assert.equal(T.isAllTabLink("not a url", "also not"), false);
 });
 
-const INSTANT_ANSWER_QUERIES = [
-  "weather in chicago",
-  "Chicago Weather",
-  "weather",
-  "10 day forecast boston",
-  "clima en madrid",
-  "東京 天気",
-  "what time is it in tokyo",
-  "time in london",
-  "pst time zone",
-  "sunset",
-  "5 minute timer",
-  "stopwatch",
-  "tip calculator",
-  "flip a coin",
-  "roll a die",
-  "random number generator",
-  "nba standings",
-  "premier league scores",
-  "flight status ua 123",
-  "aapl stock price",
-  "usd to inr exchange rate",
-  "define serendipity",
-  "translate hello to spanish",
-  "2+2",
-  "2 + 2",
-  "(3+4)*2",
-  "100/4",
-  "2^10",
-  "6×7",
-  "15% of 80",
-  "what is 15 percent of 80",
-  "usd to inr",
-  "100 usd to eur",
-  "50 dollars in rupees",
-  "5 km to miles",
-  "5km in miles",
-  "6 feet in cm",
-  "72f to c",
-  "72°F to C",
-  "3 cups in ml",
-  "2 tbsp to tsp",
-  "60 mph to kph",
-  "10 gb to mb",
-  "90 minutes to hours",
-  "1 acre to sq ft",
-  "500 sq ft to m2",
-];
-
-const FILTERED_QUERIES = [
-  "why is the sky blue",
-  "how do magnets work",
-  "climate change causes",
-  "time management tips",
-  "c in python",
-  "1 in 3 people",
-  "5 in a row game",
-  "definitely maybe album",
-  "translation jobs remote",
-  "2024 election results",
-  "scoreboard design ideas",
-  "is 15 a good credit score",
-  "python 3 to 4 migration",
-];
-
 test("instant-answer queries skip the filter, with either space encoding", () => {
   for (const q of INSTANT_ANSWER_QUERIES) {
     for (const spaces of ["+", "%20"]) {
@@ -152,11 +88,27 @@ test("instant-answer queries skip the filter, with either space encoding", () =>
   }
 });
 
-test("ordinary questions stay filtered even with instant answers on", () => {
+test("everything else stays filtered even with instant answers on", () => {
   for (const q of FILTERED_QUERIES) {
-    const url = searchUrl(q);
-    assert.equal(T.isInstantAnswerUrl(url), false, q);
-    assert.ok(T.applyRedirect(url, { keepInstantAnswers: true }), q);
+    for (const spaces of ["+", "%20"]) {
+      const url = searchUrl(q, { spaces });
+      assert.equal(T.isInstantAnswerUrl(url), false, `${q} (${spaces})`);
+      assert.ok(T.applyRedirect(url, { keepInstantAnswers: true }), q);
+    }
+  }
+});
+
+test("exclusion patterns, which redirect, only match /search on a Google host", () => {
+  const matches = (url) => T.NOT_INSTANT_ANSWER_PATTERNS.some((p) => new RegExp(p, "i").test(url));
+  assert.equal(matches("https://www.google.com/search?q=how+does+weather+work"), true);
+  assert.equal(matches("https://www.google.com/search?hl=en&q=weather+patterns"), true);
+  for (const url of [
+    "https://www.google.com/maps?q=best+pizza",
+    "https://www.google.com/url?q=how+to",
+    "https://support.google.com/search?q=how+to",
+    "https://www.google.com/search?q=cats&oq=how+to",
+  ]) {
+    assert.equal(matches(url), false, url);
   }
 });
 

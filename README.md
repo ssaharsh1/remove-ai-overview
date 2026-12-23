@@ -17,11 +17,17 @@ parts of the page, so Google's redesigns don't break it.
   has `udm` (Google's views: Web, Images, Videos, AI Mode…), `tbm` (Google's
   older view selector, still used by the News tab), or our `aiob_bypass` marker.
 - **Instant-answers ruleset** (`rules/instantAnswers.json`, on by default).
-  Google's Web view drops instant answers, so about 30 allow rules let queries
-  like "weather in chicago", "15% of 80" or "100 usd to eur" through
-  unfiltered. Chrome compiles DNR regexes with RE2 under a small memory cap, so
-  the patterns are kept small, and the e2e suite checks every one with
-  `isRegexSupported()`.
+  Google's Web view drops instant answers, so allow rules let searches like
+  "weather in chicago", "45*12" or "100 usd to eur" through unfiltered. That also
+  lets an AI Overview through if Google shows one, so a rule must match the
+  *whole* search, and only kinds of search that got no AI Overview on live Google
+  (December 2026) are included. Higher-priority exclusion rules filter
+  look-alikes such as "weather patterns". Test queries for both sides are in
+  `test/fixtures/instantAnswerQueries.js`; add to them before changing a pattern.
+  Chrome compiles DNR regexes with RE2 under a small memory cap and silently
+  drops rules over it, so long lists are split into many small rules. The e2e
+  suite checks each one with `isRegexSupported()` and runs the test queries
+  through Chrome's own matcher.
 - **Search-page content script** (`content-scripts/searchPage.js`), only while
   the filter is on:
   - Fixes Google's **All** tab, which has no `udm` and would otherwise be
@@ -92,7 +98,8 @@ Load `dist/chrome` unpacked, then check:
 - [ ] `google.co.uk` (bare and `www.`) redirects; `google.com.pk` doesn't until granted from the popup, then does
 - [ ] Images, Videos, News, Shopping and AI Mode tabs open normally from a filtered page
 - [ ] "All" tab and "Show original results" both open the full page for that search only
-- [ ] "weather in chicago" and "15% of 80" show their answer cards (from the address bar *and* typed into Google's box on a filtered page)
+- [ ] "weather in chicago" and "45*12" show their answer cards (from the address bar *and* typed into Google's box on a filtered page)
+- [ ] "how does weather affect mood", "weather patterns" and "15% of 80" show **no** AI Overview
 - [ ] Turning off "Keep instant answers" filters those searches too
 - [ ] Alt+Shift+O (Ctrl+Shift+O on Mac) switches views on a search page
 - [ ] Filter off: nothing is redirected, open filtered tabs revert, and a manual `&udm=14` URL is left alone
