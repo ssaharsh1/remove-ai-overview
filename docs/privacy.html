@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy: Turn Off AI Overviews</title>
+    <link rel="icon" href="favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="./"><img src="icon.png" alt="" /> Turn Off AI Overviews</a>
+      <h1>Privacy policy</h1>
+      <p class="lede">The extension collects no personal data and sends nothing to its developer or anyone else.</p>
+
+      <h2>What the extension does</h2>
+      <p>
+        When you search on a Google Search domain, it adds <code>udm=14</code> to the address so Google returns its
+        Web results view. That change is made by your browser, using rules packaged with the extension. Nothing is
+        downloaded from a server, and the extension has no analytics, ads, or tracking.
+      </p>
+
+      <h2>What it stores, and where</h2>
+      <ul>
+        <li>
+          <strong>Your settings</strong> (the on/off switches) are saved with <code>chrome.storage.sync</code>. If
+          you've turned on browser sync, your browser copies them to your other devices through your browser
+          account. The developer can't see them.
+        </li>
+        <li>
+          <strong>A count of filtered searches</strong>, the install date, and whether you've seen the rating
+          request are saved with <code>chrome.storage.local</code>, on this device only. No search terms are stored.
+        </li>
+      </ul>
+
+      <h2>Permissions</h2>
+      <ul>
+        <li><strong>Google Search domains</strong>: to change the address of your searches and show the "Show original results" button. It never runs on other sites. Extra country domains are only added if you turn them on.</li>
+        <li><strong>declarativeNetRequest</strong>: to apply the address change using the browser's built-in rules.</li>
+        <li><strong>storage</strong>: to keep your settings and the counter described above.</li>
+        <li><strong>scripting</strong>: to run the same button on the extra country domains, if you turn them on.</li>
+      </ul>
+
+      <h2>Pages it opens</h2>
+      <p>
+        When you install the extension, a welcome page opens. It's part of the extension, so it loads nothing from the
+        internet. If you uninstall, your browser opens a short feedback page on this website, which GitHub Pages hosts.
+        Like any website, GitHub may log your visit; see
+        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.
+        The extension adds nothing to that address.
+      </p>
+
+      <h2>Contact</h2>
+      <p>Questions or problems: <a href="https://github.com/ssaharsh1/remove-ai-overview/issues">open an issue on GitHub</a>.</p>
+      <p class="note">Last updated December 2026.</p>
+
+      <footer>
+        <a href="./">Home</a>
+        <a href="https://github.com/ssaharsh1/remove-ai-overview">Source code</a>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,123 +1,153 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {
-  buildRedirectRule,
-  isSearchUrl,
-  isGoogleSearchUrl,
-  hasUdmParam,
-  isAlreadyFiltered,
-  applyRedirect,
-  buildBypassUrl,
-  extractTld,
-} = require("../lib/urlTransform.js");
+const T = require("../lib/urlTransform.js");
+const { INSTANT_ANSWER_QUERIES, FILTERED_QUERIES } = require("./fixtures/instantAnswerQueries.js");
 
-test("plain query gets udm=14 appended", () => {
-  const url = "https://www.google.com/search?q=cats";
-  assert.equal(isSearchUrl(url, "com"), true);
-  assert.equal(applyRedirect(url, "com"), "https://www.google.com/search?udm=14&q=cats");
+// Builds a search URL the way a browser would: form-encoded (spaces as "+"),
+// or with %20 for spaces, which Chrome's omnibox sometimes produces.
+function searchUrl(q, { host = "www.google.com", extra = "", spaces = "+" } = {}) {
+  const encoded = spaces === "+" ? new URLSearchParams({ q }).toString().slice(2) : encodeURIComponent(q);
+  return `https://${host}/search?q=${encoded}${extra}`;
+}
+
+test("a plain search gets udm=14 added in front of the existing query", () => {
+  const url = "https://www.google.com/search?q=cats&oq=cats&sourceid=chrome";
+  assert.equal(T.applyRedirect(url), "https://www.google.com/search?udm=14&q=cats&oq=cats&sourceid=chrome");
 });
 
-test("query with an existing udm param is left alone", () => {
-  const url = "https://www.google.com/search?q=cats&udm=2";
-  assert.equal(hasUdmParam(url), true);
-  assert.equal(isAlreadyFiltered(url), true);
-  assert.equal(applyRedirect(url, "com"), null);
+test("Google's own views are left alone: udm (Web, Images, AI Mode...) and tbm (News)", () => {
+  for (const extra of ["&udm=2", "&udm=14", "&udm=50", "&udm=vids", "&tbm=nws", "&tbm=isch"]) {
+    const url = searchUrl("chicago mayor", { extra });
+    assert.equal(T.isExempt(url), true, extra);
+    assert.equal(T.applyRedirect(url), null, extra);
+  }
 });
 
-test("non-search paths are never matched", () => {
-  const url = "https://www.google.com/maps?q=cats";
-  assert.equal(isSearchUrl(url, "com"), false);
-  assert.equal(applyRedirect(url, "com"), null);
+test("the bypass marker is left alone", () => {
+  assert.equal(T.applyRedirect(searchUrl("cats", { extra: "&aiob_bypass=1" })), null);
 });
 
-test("international TLDs, both www and bare host", () => {
-  const wwwUrl = "https://www.google.co.uk/search?q=cats";
-  const bareUrl = "https://google.co.uk/search?q=cats";
-  assert.equal(isSearchUrl(wwwUrl, "co.uk"), true);
-  assert.equal(isSearchUrl(bareUrl, "co.uk"), true);
-  assert.equal(applyRedirect(wwwUrl, "co.uk"), "https://www.google.co.uk/search?udm=14&q=cats");
-  assert.equal(applyRedirect(bareUrl, "co.uk"), "https://google.co.uk/search?udm=14&q=cats");
+test("query text containing 'udm=' or 'tbm=' is not mistaken for the parameter", () => {
+  const url = searchUrl("what does udm=5 or tbm=nws mean");
+  assert.equal(T.isExempt(url), false);
+  assert.ok(T.applyRedirect(url));
+  assert.equal(new RegExp(T.EXEMPT_REGEX).test(url), false);
 });
 
-test("query text that literally contains the substring \"udm\" is not mistaken for the parameter", () => {
-  // A real browser percent-encodes "=" inside a query VALUE, so typing this
-  // search never produces a bare "udm=" that could be confused with the
-  // udm param itself.
-  const url = new URL("https://www.google.com/search");
-  url.searchParams.set("q", "what does udm=5 mean");
-  const urlString = url.toString();
-  assert.equal(hasUdmParam(urlString), false);
-  assert.equal(isAlreadyFiltered(urlString), false);
-  assert.equal(applyRedirect(urlString, "com"), `https://www.google.com/search?udm=14&${url.search.slice(1)}`);
+test("EXEMPT_REGEX agrees with isExempt", () => {
+  const re = new RegExp(T.EXEMPT_REGEX);
+  const fixtures = [
+    searchUrl("cats"),
+    searchUrl("cats", { extra: "&udm=2" }),
+    searchUrl("cats", { extra: "&tbm=nws" }),
+    searchUrl("cats", { extra: "&aiob_bypass=1" }),
+    "https://www.google.com/search?udm=14&q=cats",
+    "https://www.google.com/search?tbm=nws&q=cats",
+  ];
+  for (const url of fixtures) assert.equal(re.test(url), T.isExempt(url), url);
 });
 
-test("bare /search with no query string is not matched (documented edge case)", () => {
-  const url = "https://www.google.com/search";
-  assert.equal(isSearchUrl(url, "com"), false);
-  assert.equal(applyRedirect(url, "com"), null);
-});
-
-test("buildRedirectRule produces a regexFilter/regexSubstitution pair consistent with applyRedirect", () => {
-  const { regexFilter, regexSubstitution } = buildRedirectRule("co.uk");
-  assert.equal(regexFilter, "^https?://(www\\.)?google\\.co\\.uk/search\\?");
-  assert.equal(regexSubstitution, "\\0udm=14&");
-
-  // Cross-check: a JS RegExp built from the same pattern should match/skip
-  // exactly the same fixtures as the pure isSearchUrl/applyRedirect logic.
-  const re = new RegExp(regexFilter);
-  assert.equal(re.test("https://www.google.co.uk/search?q=cats"), true);
+test("REDIRECT_REGEX matches /search on any Google host shape, and nothing else", () => {
+  const re = new RegExp(T.REDIRECT_REGEX);
+  assert.equal(re.test("https://www.google.com/search?q=cats"), true);
   assert.equal(re.test("https://google.co.uk/search?q=cats"), true);
-  assert.equal(re.test("https://www.google.co.uk/maps?q=cats"), false);
-  assert.equal(re.test("https://www.google.co.uk/search"), false);
-  assert.equal(re.test("https://www.google.com/search?q=cats"), false);
+  assert.equal(re.test("https://www.google.com.pk/search?q=cats"), true);
+  assert.equal(re.test("https://www.google.com/maps?q=cats"), false);
+  assert.equal(re.test("https://www.google.com/search"), false);
+  assert.equal(re.test("https://mail.google.com/search?q=cats"), false);
+  // The regex alone accepts this; the rule's requestDomains condition is what
+  // rejects it (see the generateRules tests).
+  assert.equal(re.test("https://google.evil.com/search?q=cats"), true);
 });
 
-test("escape hatch: bypass URL strips udm and marks itself so the allow rule holds", () => {
-  const redirected = "https://www.google.com/search?udm=14&q=cats";
-  const bypassUrl = buildBypassUrl(redirected);
-  assert.equal(hasUdmParam(bypassUrl), false);
-  assert.equal(isAlreadyFiltered(bypassUrl), true);
-  const parsed = new URL(bypassUrl);
-  assert.equal(parsed.searchParams.get("aiob_bypass"), "1");
-  assert.equal(parsed.searchParams.get("q"), "cats");
-});
-
-test("extractTld pulls the TLD code out of a Google search hostname", () => {
-  assert.equal(extractTld("www.google.com"), "com");
-  assert.equal(extractTld("google.com"), "com");
-  assert.equal(extractTld("www.google.co.uk"), "co.uk");
-  assert.equal(extractTld("google.co.uk"), "co.uk");
-  assert.equal(extractTld("mail.google.com"), null);
-  assert.equal(extractTld("example.com"), null);
-});
-
-test("isGoogleSearchUrl matches any Google TLD, not just curated ones", () => {
-  assert.equal(isGoogleSearchUrl("https://www.google.com/search?q=cats"), true);
-  assert.equal(isGoogleSearchUrl("https://google.co.uk/search?q=cats"), true);
-  // A TLD we don't happen to have curated in lib/tldList.js still counts —
-  // this check is intentionally TLD-agnostic, unlike isSearchUrl.
-  assert.equal(isGoogleSearchUrl("https://www.google.com.pk/search?q=cats"), true);
-  assert.equal(isGoogleSearchUrl("https://www.google.com/maps?q=cats"), false);
-  assert.equal(isGoogleSearchUrl("https://example.com/search?q=cats"), false);
-  assert.equal(isGoogleSearchUrl("https://www.google.com/search"), false);
-});
-
-test("applyRedirect without a tld falls back to the generic Google-search check", () => {
-  assert.equal(applyRedirect("https://www.google.com/search?q=cats"), "https://www.google.com/search?udm=14&q=cats");
-  assert.equal(
-    applyRedirect("https://google.com.pk/search?q=cats"),
-    "https://google.com.pk/search?udm=14&q=cats"
-  );
-  assert.equal(applyRedirect("https://www.google.com/search?q=cats&udm=2"), null);
-  assert.equal(applyRedirect("https://example.com/search?q=cats"), null);
+test("isGoogleSearchUrl accepts any Google domain, or only the ones passed in", () => {
+  assert.equal(T.isGoogleSearchUrl("https://www.google.com.pk/search?q=cats"), true);
+  assert.equal(T.isGoogleSearchUrl("https://www.google.com.pk/search?q=cats", ["com"]), false);
+  assert.equal(T.isGoogleSearchUrl("https://google.co.uk/search?q=cats", ["co.uk"]), true);
+  assert.equal(T.isGoogleSearchUrl("https://mail.google.com/search?q=cats"), false);
+  assert.equal(T.isGoogleSearchUrl("https://example.com/search?q=cats"), false);
+  assert.equal(T.isGoogleSearchUrl("https://www.google.com/search"), false);
+  assert.equal(T.isGoogleSearchUrl("https://www.google.com/search?"), false);
 });
 
 test("malformed URLs fail closed instead of throwing", () => {
-  const garbage = "not a url";
-  assert.equal(isSearchUrl(garbage, "com"), false);
-  assert.equal(isGoogleSearchUrl(garbage), false);
-  assert.equal(hasUdmParam(garbage), false);
-  assert.equal(isAlreadyFiltered(garbage), false);
-  assert.equal(applyRedirect(garbage, "com"), null);
-  assert.equal(applyRedirect(garbage), null);
+  for (const fn of [T.isGoogleSearchUrl, T.isExempt, T.isFilteredView, T.isInstantAnswerUrl, T.applyRedirect]) {
+    assert.ok(!fn("not a url"), fn.name);
+  }
+  assert.equal(T.isAllTabLink("not a url", "also not"), false);
+});
+
+test("instant-answer queries skip the filter, with either space encoding", () => {
+  for (const q of INSTANT_ANSWER_QUERIES) {
+    for (const spaces of ["+", "%20"]) {
+      const url = searchUrl(q, { spaces });
+      assert.equal(T.isInstantAnswerUrl(url), true, `${q} (${spaces})`);
+      assert.equal(T.applyRedirect(url, { keepInstantAnswers: true }), null, q);
+      assert.ok(T.applyRedirect(url, { keepInstantAnswers: false }), q);
+    }
+  }
+});
+
+test("everything else stays filtered even with instant answers on", () => {
+  for (const q of FILTERED_QUERIES) {
+    for (const spaces of ["+", "%20"]) {
+      const url = searchUrl(q, { spaces });
+      assert.equal(T.isInstantAnswerUrl(url), false, `${q} (${spaces})`);
+      assert.ok(T.applyRedirect(url, { keepInstantAnswers: true }), q);
+    }
+  }
+});
+
+test("exclusion patterns, which redirect, only match /search on a Google host", () => {
+  const matches = (url) => T.NOT_INSTANT_ANSWER_PATTERNS.some((p) => new RegExp(p, "i").test(url));
+  assert.equal(matches("https://www.google.com/search?q=how+does+weather+work"), true);
+  assert.equal(matches("https://www.google.com/search?hl=en&q=weather+patterns"), true);
+  for (const url of [
+    "https://www.google.com/maps?q=best+pizza",
+    "https://www.google.com/url?q=how+to",
+    "https://support.google.com/search?q=how+to",
+    "https://www.google.com/search?q=cats&oq=how+to",
+  ]) {
+    assert.equal(matches(url), false, url);
+  }
+});
+
+test("instant-answer patterns only look at the q parameter", () => {
+  assert.equal(T.isInstantAnswerUrl("https://www.google.com/search?q=cats&oq=weather"), false);
+  assert.equal(T.isInstantAnswerUrl("https://www.google.com/search?udm=14&q=weather+in+chicago"), true);
+});
+
+test("bypass URL drops the view selector and adds the marker", () => {
+  const bypass = T.buildBypassUrl("https://www.google.com/search?udm=14&q=cats");
+  const url = new URL(bypass);
+  assert.equal(url.searchParams.has("udm"), false);
+  assert.equal(url.searchParams.get("aiob_bypass"), "1");
+  assert.equal(url.searchParams.get("q"), "cats");
+  assert.equal(T.isExempt(bypass), true);
+  assert.equal(T.isFilteredView(bypass), false);
+});
+
+test("buildFilteredUrl forces the Web view and removes the marker", () => {
+  const filtered = T.buildFilteredUrl("https://www.google.com/search?q=cats&aiob_bypass=1&tbm=nws");
+  assert.equal(filtered, "https://www.google.com/search?udm=14&q=cats");
+  assert.equal(T.isFilteredView(filtered), true);
+});
+
+test("stripUdm removes only udm", () => {
+  assert.equal(
+    T.stripUdm("https://www.google.com/search?udm=14&q=weather&sca_esv=1"),
+    "https://www.google.com/search?q=weather&sca_esv=1"
+  );
+});
+
+test("isAllTabLink recognizes Google's All tab and nothing else", () => {
+  const page = "https://www.google.com/search?udm=14&q=cats&sca_esv=abc";
+  assert.equal(T.isAllTabLink("https://www.google.com/search?q=cats&sca_esv=abc&source=lnms", page), true);
+  assert.equal(T.isAllTabLink("https://www.google.com/search?q=cats&start=10", page), true);
+  assert.equal(T.isAllTabLink("https://www.google.com/search?q=cats&udm=2", page), false, "Images tab");
+  assert.equal(T.isAllTabLink("https://www.google.com/search?q=cats&tbm=nws", page), false, "News tab");
+  assert.equal(T.isAllTabLink("https://www.google.com/search?q=dogs", page), false, "a different search");
+  assert.equal(T.isAllTabLink("https://www.google.com/search?q=cats&aiob_bypass=1", page), false, "already bypassed");
+  assert.equal(T.isAllTabLink("https://maps.google.com/search?q=cats", page), false, "another host");
+  assert.equal(T.isAllTabLink("https://www.google.com/url?q=cats", page), false, "a result link");
 });

@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Turn Off AI Overviews & AI Mode — Web Results Only",
+    "description": "Extension name in the browser and store listing. Max 75 characters."
+  },
+  "extDescription": {
+    "message": "Removes AI Overviews and AI Mode from Google Search with Google's own Web filter — it won't break when Google changes its layout.",
+    "description": "Store summary. Max 132 characters."
+  },
+  "actionTitle": {
+    "message": "Turn Off AI Overviews & AI Mode — click for settings",
+    "description": "Toolbar button tooltip."
+  },
+  "commandToggle": {
+    "message": "Switch this search between AI-free and full results",
+    "description": "Keyboard shortcut description in the browser's shortcut settings."
+  }
+}

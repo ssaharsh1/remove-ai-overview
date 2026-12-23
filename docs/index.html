@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Turn Off AI Overviews in Google Search (3 Ways That Work)</title>
+    <meta
+      name="description"
+      content="Google has no setting to turn off AI Overviews. Three ways that work: the Web filter, a default search engine that uses it, or a free extension that applies it to every search."
+    />
+    <link rel="canonical" href="https://ssaharsh1.github.io/remove-ai-overview/" />
+    <link rel="icon" href="favicon.png" />
+    <meta property="og:title" content="How to turn off AI Overviews in Google Search" />
+    <meta property="og:description" content="Google has no off switch, but its own Web filter shows results without AI Overviews. Here's how to use it on every search." />
+    <meta property="og:image" content="https://ssaharsh1.github.io/remove-ai-overview/og.jpg" />
+    <meta property="og:type" content="article" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="./"><img src="icon.png" alt="" /> Turn Off AI Overviews</a>
+
+      <h1>How to turn off AI Overviews in Google Search</h1>
+      <p class="lede">
+        Google doesn't offer an off switch for AI Overviews. It does offer a <strong>Web</strong> filter: plain
+        links with no AI Overview and no AI Mode. You can use it by hand, make it your default, or let a free
+        extension apply it to every search for you.
+      </p>
+
+      <div class="cta">
+        <a class="button" href="https://chromewebstore.google.com/detail/acmlcgcmkejnnknhelfblnlldmmhafkh">Add to Chrome — free</a>
+        <a class="button secondary" href="#manual">Do it without an extension</a>
+      </div>
+      <p class="note">Works in Chrome, Edge, Brave and Opera. No account, no tracking.</p>
+
+      <h2 id="manual">1. Click "Web" under the search box</h2>
+      <p>
+        After you search, look at the row of tabs under the search box (All, Images, Videos, News…). Click
+        <strong>Web</strong>; it's sometimes hidden under <strong>More</strong>. The page reloads with just web
+        results. You have to do this on every search, and it adds <span class="chip">&amp;<b>udm=14</b></span> to
+        the address.
+      </p>
+
+      <h2>2. Make the Web filter your default search</h2>
+      <p>This makes searches from the address bar skip AI Overviews automatically. In Chrome:</p>
+      <ol>
+        <li>Open <strong>Settings → Search engine → Manage search engines and site search</strong>.</li>
+        <li>Next to <strong>Site search</strong>, click <strong>Add</strong>.</li>
+        <li>Name: <code>Google (Web)</code>. Shortcut: <code>gw</code>. URL: <code>https://www.google.com/search?q=%s&amp;udm=14</code></li>
+        <li>Click the <strong>⋮</strong> menu next to it and choose <strong>Make default</strong>.</li>
+      </ol>
+      <p>
+        The catch: it only covers the address bar, not searches you start on google.com. It also drops Google's
+        instant answers, so "weather" or "5 km to miles" gets you links instead of an answer.
+      </p>
+
+      <h2>3. Use the free extension (does it all automatically)</h2>
+      <p>
+        <a href="https://chromewebstore.google.com/detail/acmlcgcmkejnnknhelfblnlldmmhafkh">Turn Off AI Overviews &amp; AI Mode</a>
+        applies Google's Web filter to every search: from the address bar, from google.com, and on 187 Google
+        country domains. It doesn't hide parts of the page, so it doesn't break when Google redesigns it.
+      </p>
+      <ul>
+        <li><strong>Instant answers still work.</strong> Weather, calculator, conversions, time zones and sports scores skip the filter, so you keep those answer cards.</li>
+        <li><strong>One click for the full page.</strong> Click Google's All tab or "Show original results" when you want the AI Overview for one search.</li>
+        <li><strong>Images, News, Videos and Shopping are left alone.</strong></li>
+        <li><strong>Private.</strong> No account, no analytics, nothing sent anywhere. The source code is on <a href="https://github.com/ssaharsh1/remove-ai-overview">GitHub</a>.</li>
+      </ul>
+
+      <table>
+        <thead>
+          <tr><th></th><th>Web tab</th><th>Default search</th><th>Extension</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Every search, automatically</td><td class="no">No</td><td class="no">Address bar only</td><td class="yes">Yes</td></tr>
+          <tr><td>Keeps instant answers</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td></tr>
+          <tr><td>Full page in one click</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+          <tr><td>Also hides AI Mode</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+        </tbody>
+      </table>
+
+      <div class="cta">
+        <a class="button" href="https://chromewebstore.google.com/detail/acmlcgcmkejnnknhelfblnlldmmhafkh">Add to Chrome — free</a>
+      </div>
+
+      <h2>Questions</h2>
+      <details>
+        <summary>Can I turn off AI Overviews in Google's settings?</summary>
+        <p>No. Google's settings and Search Labs don't include a switch for AI Overviews. The Web filter is the closest thing Google provides.</p>
+      </details>
+      <details>
+        <summary>What about adding "-ai" to my search?</summary>
+        <p>Tricks like that have worked on and off. They change your results, and you have to remember them on every search. The Web filter is Google's own feature, so it's more dependable.</p>
+      </details>
+      <details>
+        <summary>Does this also remove AI Mode?</summary>
+        <p>Yes. The Web view doesn't include AI Mode. The AI Mode tab is still there if you ever want it.</p>
+      </details>
+      <details>
+        <summary>Will the extension stop working when Google changes its design?</summary>
+        <p>It doesn't depend on Google's page layout. It only changes which view of the results Google sends, so redesigns don't affect it. If Google ever changes the Web filter itself, the extension will be updated.</p>
+      </details>
+      <details>
+        <summary>What data does the extension collect?</summary>
+        <p>None. Your settings and a search counter stay in your browser. See the <a href="privacy.html">privacy policy</a>.</p>
+      </details>
+      <details>
+        <summary>Does it work on my phone?</summary>
+        <p>Chrome on Android and iPhone doesn't run extensions. On your phone, tap <strong>Web</strong> under the search box after you search.</p>
+      </details>
+
+      <footer>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/ssaharsh1/remove-ai-overview">Source code</a>
+        <span>Not affiliated with Google.</span>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Matikan Ringkasan AI & Mode AI di Google — Hanya Hasil Web"
+  },
+  "extDescription": {
+    "message": "Menghapus Ringkasan AI (AI Overviews) dan Mode AI dari Google dengan filter Web milik Google. Tetap jalan saat tampilan berubah."
+  },
+  "actionTitle": {
+    "message": "Matikan Ringkasan AI — klik untuk setelan"
+  },
+  "commandToggle": {
+    "message": "Ganti penelusuran ini antara hasil tanpa AI dan hasil lengkap"
+  }
+}

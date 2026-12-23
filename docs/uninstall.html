@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Sorry to see you go: Turn Off AI Overviews</title>
+    <link rel="icon" href="favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="./"><img src="icon.png" alt="" /> Turn Off AI Overviews</a>
+      <h1>Sorry to see you go.</h1>
+      <p class="lede">
+        Turn Off AI Overviews is removed. If you have ten seconds, what went wrong? Picking one opens a short
+        GitHub issue (you'll need a GitHub account). Or just close this tab.
+      </p>
+
+      <div class="reasons" id="reasons"></div>
+
+      <div class="card">
+        <strong>Wanted the full page just once?</strong>
+        <p class="note" style="margin: 6px 0 0">
+          You didn't need to uninstall: Google's <strong>All</strong> tab or the "Show original results" button
+          shows the full page for one search. You can also turn off filtering from the toolbar button without removing anything.
+          <a href="https://chromewebstore.google.com/detail/acmlcgcmkejnnknhelfblnlldmmhafkh">Reinstall</a>
+        </p>
+      </div>
+
+      <footer>
+        <a href="./">Home</a>
+        <a href="privacy.html">Privacy</a>
+      </footer>
+    </main>
+    <script>
+      const REASONS = [
+        "It broke something on Google",
+        "It didn't remove AI Overviews",
+        "I missed weather, maps or other answers",
+        "I want AI Overviews back",
+        "I only needed it for a while",
+        "Something else",
+      ];
+      const container = document.getElementById("reasons");
+      for (const reason of REASONS) {
+        const params = new URLSearchParams({
+          title: `Uninstall feedback: ${reason}`,
+          body: `**Why I uninstalled:** ${reason}\n\n**Anything else? (optional)**\n\n`,
+        });
+        const link = document.createElement("a");
+        link.href = `https://github.com/ssaharsh1/remove-ai-overview/issues/new?${params}`;
+        link.textContent = reason;
+        container.append(link);
+      }
+    </script>
+  </body>
+</html>
